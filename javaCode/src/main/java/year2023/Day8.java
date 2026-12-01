@@ -1,4 +1,4 @@
-package year2023;
+package main.java.year2023;
 
 import java.io.File;
 import java.util.Arrays;
@@ -10,7 +10,7 @@ import java.util.Queue;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import universalFunctions.ReadFiles;
+import main.java.universalFunctions.ReadFiles;
 
 /**
  * =========================================================================

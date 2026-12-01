@@ -1,4 +1,4 @@
-package year2024;
+package main.java.year2024;
 
 import java.io.File;
 import java.util.Arrays;
@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 
-import universalFunctions.ReadFiles;
-import universalFunctions.CommonObjects.Position;
+import main.java.universalFunctions.ReadFiles;
+import main.java.universalFunctions.CommonObjects.Position;
 
 /**
  * =========================================================================

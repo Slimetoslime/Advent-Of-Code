@@ -1,13 +1,13 @@
-package visualizingFunctions;
+package main.java.visualizingFunctions;
 
 import java.io.File;
 import java.util.List;
 import java.util.Set;
 
 import processing.core.PApplet;
-import universalFunctions.ReadFiles;
-import year2024.Day14.Robot;
-import year2024.Day14;
+import main.java.universalFunctions.ReadFiles;
+import main.java.year2024.Day14.Robot;
+import main.java.year2024.Day14;
 
 public class Day14part2 extends PApplet {
 

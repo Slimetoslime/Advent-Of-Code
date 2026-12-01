@@ -1,4 +1,4 @@
-package universalFunctions;
+package main.java.universalFunctions;
 
 import java.util.Objects;
 

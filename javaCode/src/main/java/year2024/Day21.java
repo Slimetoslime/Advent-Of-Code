@@ -1,4 +1,4 @@
-package year2024;
+package main.java.year2024;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 
-import universalFunctions.ReadFiles;
+import main.java.universalFunctions.ReadFiles;
 
 /**
  * =========================================================================

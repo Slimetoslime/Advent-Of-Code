@@ -1,4 +1,4 @@
-package year2024;
+package main.java.year2024;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import universalFunctions.ReadFiles;
+import main.java.universalFunctions.ReadFiles;
 
 /**
  * =========================================================================

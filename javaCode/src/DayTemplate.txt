@@ -1,7 +1,9 @@
+package main.java.year202X;
+
 import java.io.File;
 import java.util.List;
 
-import universalFunctions.ReadFiles;
+import main.java.universalFunctions.ReadFiles;
 
 /**
  * =========================================================================

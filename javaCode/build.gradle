@@ -54,7 +54,7 @@ file('src\\main\\java').eachDir { yearDir ->
                     description = "Run ${yearPackage}, Day ${day}"
 
                     classpath = sourceSets.main.runtimeClasspath
-                    mainClass = "${yearPackage}.Day${day}"
+                    mainClass = "main.java.${yearPackage}.Day${day}"
                     workingDir = project.projectDir
                 }
             }
