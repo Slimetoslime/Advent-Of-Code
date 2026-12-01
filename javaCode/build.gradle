@@ -1,0 +1,63 @@
+
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.adventofcode'
+version = '1.0'
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://jogamp.org/deployment/maven'
+    }
+}
+
+dependencies {
+    implementation 'org.processing:core:4.4.10'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(27)
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+    }
+}
+
+// Automatically create a Gradle task for every Day*.java file
+file('src\\main\\java').eachDir { yearDir ->
+
+    if (yearDir.name ==~ /^year\d+$/) {
+
+        fileTree(yearDir).matching {
+            include 'Day*.java'
+        }.files.each { javaFile ->
+
+            println "Found Java file: ${javaFile.name}"
+
+            def matcher = javaFile.name =~ /^Day(\d+)\.java$/
+
+            if (matcher.matches()) {
+                def day = matcher[0][1]
+                def yearPackage = yearDir.name
+
+                tasks.register("run${yearPackage.capitalize()}Day${day}", JavaExec) {
+                    group = "Advent of Code - ${yearPackage}"
+                    description = "Run ${yearPackage}, Day ${day}"
+
+                    classpath = sourceSets.main.runtimeClasspath
+                    mainClass = "${yearPackage}.Day${day}"
+                    workingDir = project.projectDir
+                }
+            }
+        }
+    }
+}
