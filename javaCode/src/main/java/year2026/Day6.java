@@ -2,7 +2,6 @@ package main.java.year2026;
 
 import java.io.File;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -19,15 +18,12 @@ import main.java.universalFunctions.ReadFiles;
  */
 
 public class Day6 {
-
-    private static int gridSize;
     private static Map<Integer, Set<Integer>> adjacencyList = new HashMap<>();
 	
 	public static void main(String[] args) {
 		File puzzleFile = new File("input/2026/Day6.txt");
 		List<String> puzzle = ReadFiles.readLineByLine(puzzleFile);
         populateAdjacencyList(puzzle);
-        gridSize = (int) Math.sqrt(adjacencyList.size());
 
 		Part1.part();
 		Part2.part();
