@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -31,7 +30,7 @@ public class Day7 {
     }
 
     private static Map<String, Location> positionsMap = new HashMap<>();
-    private static Map<String, Instruction> instructions = new HashMap<>();
+    private static Map<String, List<Instruction>> instructions = new HashMap<>();
 
     private static record AtLocation(int x, int y) implements Instruction {
         @Override
@@ -189,7 +188,7 @@ public class Day7 {
                     Integer.valueOf(atMatcher.group(2)), 
                     Integer.valueOf(atMatcher.group(3))
                 );
-                instructions.put(loc.getNode(), ins);
+                instructions.computeIfAbsent(loc.getNode(), k -> new ArrayList<>()).add(ins);
                 continue;
             }
             Matcher betweenMatcher = betweenPattern.matcher(line);
@@ -197,7 +196,7 @@ public class Day7 {
                 Location loc = new Location(betweenMatcher.group(1));
                 positionsMap.put(loc.getNode(), loc);
                 Instruction ins = new halfwayLocation(betweenMatcher.group(2), betweenMatcher.group(3));
-                instructions.put(loc.getNode(), ins);
+                instructions.computeIfAbsent(loc.getNode(), k -> new ArrayList<>()).add(ins);
 
                 dependencyMap.putIfAbsent(loc.getNode(), new HashSet<>());
                 dependencyMap.get(loc.getNode()).add(betweenMatcher.group(2));
@@ -213,7 +212,7 @@ public class Day7 {
                     Integer.valueOf(offsMatcher.group(2)), 
                     Integer.valueOf(offsMatcher.group(3))
                 );
-                instructions.put(loc.getNode(), ins);
+                instructions.computeIfAbsent(loc.getNode(), k -> new ArrayList<>()).add(ins);
                 dependencyMap.putIfAbsent(loc.getNode(), new HashSet<>());
                 dependencyMap.get(loc.getNode()).add(offsMatcher.group(4));
                 continue;
@@ -247,10 +246,10 @@ public class Day7 {
             List<String> sorted = topologicalSort();
             for (String nodeStr: sorted) {
                 Location loc = positionsMap.get(nodeStr);
-                Instruction ins = instructions.get(nodeStr);
+                List<Instruction> insSet = instructions.get(nodeStr);
 
                 try {
-                    ins.updateLocation(loc);
+                    for (Instruction ins: insSet) ins.updateLocation(loc);
                 } catch (Exception e) {
                     continue;
                 }
@@ -288,6 +287,10 @@ public class Day7 {
     private static class EquationSystem {
         private final Map<String, Integer> variables = new LinkedHashMap<>();
         private final List<Equation> equations = new ArrayList<>();
+
+        public void addVariable(String name) {
+            getVariable(name);
+        }
 
         public int getVariable(String name) {
             return variables.computeIfAbsent(name, k -> variables.size());
@@ -328,19 +331,26 @@ public class Day7 {
     }
     
     private static void constructEquationSystems(EquationSystem xSystem, EquationSystem ySystem) {
+        for (String node: dependencyMap.values().stream().flatMap(Set::stream).toList()) {
+            xSystem.addVariable(node);
+            ySystem.addVariable(node);
+        }
+
         for (var entry: instructions.entrySet()) {
             String node = entry.getKey();
-            Instruction ins = entry.getValue();
+            List<Instruction> insList = entry.getValue();
 
-            if (ins instanceof AtLocation at) {
-                xSystem.addEquation(Map.of(node, 1.0), at.x());
-                ySystem.addEquation(Map.of(node, 1.0), at.y());
-            } else if (ins instanceof offsetLocation off) {
-                xSystem.addEquation(Map.of(node, 1.0, off.fromNode(), -1.0), off.dx());
-                ySystem.addEquation(Map.of(node, 1.0, off.fromNode(), -1.0), off.dy());
-            } else if (ins instanceof halfwayLocation half) {
-                xSystem.addEquation(Map.of(node, 2.0, half.pointA(), -1.0, half.pointB(), -1.0), 0);
-                ySystem.addEquation(Map.of(node, 2.0, half.pointA(), -1.0, half.pointB(), -1.0), 0);
+            for (Instruction ins: insList) {
+                if (ins instanceof AtLocation at) {
+                    xSystem.addEquation(Map.of(node, 1.0), at.x());
+                    ySystem.addEquation(Map.of(node, 1.0), at.y());
+                } else if (ins instanceof offsetLocation off) {
+                    xSystem.addEquation(Map.of(node, 1.0, off.fromNode(), -1.0), off.dx());
+                    ySystem.addEquation(Map.of(node, 1.0, off.fromNode(), -1.0), off.dy());
+                } else if (ins instanceof halfwayLocation half) {
+                    xSystem.addEquation(Map.of(node, 2.0, half.pointA(), -1.0, half.pointB(), -1.0), 0);
+                    ySystem.addEquation(Map.of(node, 2.0, half.pointA(), -1.0, half.pointB(), -1.0), 0);
+                }
             }
         }
     }
@@ -495,9 +505,6 @@ public class Day7 {
             Map<String, Double> xSolutions = extractSolutions(xMatrix, xSystem.getVariables());
             Map<String, Double> ySolutions = extractSolutions(yMatrix, ySystem.getVariables());
 
-            ReadFiles.printMap(xSolutions);
-            System.out.println(xSolutions.get("X"));
-
             for (String node : positionsMap.keySet()) {
                 Double x = xSolutions.get(node);
                 Double y = ySolutions.get(node);
@@ -512,8 +519,6 @@ public class Day7 {
 
             Location x = positionsMap.get("X");
 			System.out.println("Part 2: " + x.getX() + "," + x.getY());
-            // I have no clue, this is going to take me using external libraries in order to compute or me building an entire Linear Algebra library.
-            // I'm plenty happy with my Topological Sorting approach.
 		}
 	}
 }
